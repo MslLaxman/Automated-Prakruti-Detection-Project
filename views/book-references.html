@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Selection</title>
+    <style>
+        /* General styling */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-image: url('/bgimages/istockphoto-613303526-170667a.jpg'); /* Replace with your background image */
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #333;
+}
+
+/* Search container */
+.search-container {
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* Deeper shadow for emphasis */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px;
+    border-radius: 12px; /* Rounded corners */
+}
+
+.search-container input,
+.search-container select {
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    transition: all 0.3s ease;
+    flex-grow: 1;
+    margin-right: 10px;
+}
+
+.search-container input:focus,
+.search-container select:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.3); /* Green glow */
+    outline: none;
+}
+
+.search-container select {
+    flex-grow: 0;
+    width: auto;
+}
+
+.search-container button {
+    padding: 12px 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.search-container button:hover {
+    background-color: #45a049;
+    transform: translateY(-2px); /* Subtle elevation effect */
+}
+
+/* Books container */
+.books-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 40px;
+    justify-content: center;
+}
+
+.book-item {
+    width: 250px;
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
+    border-radius: 10px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    padding: 15px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.book-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.book-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.book-item p {
+    font-size: 16px;
+    color: #555;
+    margin-top: 10px;
+}
+
+/* Table container */
+.books-container {
+    margin-top: 20px;
+    padding: 10px;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Table styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-family: Arial, sans-serif;
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #4CAF50;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+tr:hover {
+    background-color: rgba(76, 175, 80, 0.1); /* Light green highlight */
+}
+
+td {
+    font-size: 14px;
+}
+
+/* Button styling */
+.view-button {
+    background-color: #008CBA;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.view-button:hover {
+    background-color: #007B9A;
+    transform: translateY(-2px);
+}
+
+/* Marked search term in text */
+mark {
+    background-color: yellow;
+    color: black;
+    font-weight: bold;
+}
+
+/* No results message */
+.no-results {
+    font-size: 18px;
+    color: #888;
+    text-align: center;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent background */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    margin: 20px auto;
+    max-width: 600px;
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="search-container">
+        <input type="text" id="bookSearch" placeholder="Search for book references...">
+        <select id="categoryFilter" onchange="filterBooksByCategory()">
+            <option value="all">All Categories</option>
+            <option value="common">Common Complicated Diseases</option>
+            <option value="healing">Energy Points in Healing</option>
+            <option value="nutrition">Diet & Nutrition</option>
+            <option value="clinical">Clinical Ayurveda</option>
+            <option value="research">Research & Integrative Approaches</option>
+            <option value="lifestyle">Ayurveda Lifestyle</option>
+            <option value="textbooks">Textbooks and References</option>
+            <option value="women">Ayurveda for Women and Geriatrics</option>
+            <option value="history">History and Philosophy</option>
+        </select>
+        <button onclick="searchBooks()">Search</button>
+    </div>
+    <div id="loadingIndicator" style="display: none;">
+        <div id="loadingBar">
+            <div id="loadingProgress" style="width: 0%;"></div>
+        </div>
+    </div>
+    <div class="books-container" id="booksContainer">
+        <div class="book-item" data-title="Ayurveda: The Science of Life">
+            <img src="/images/1.png" alt="Ayurveda: The Science of Life"
+                onclick="window.open('/pdf/ved%281%29.pdf', '_blank');">
+            <p>Ayurveda: The Science of Life (COMMON COMPLICATED DISEASES)</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda and Marma Therapy">
+            <img src="/images/3.png" alt="Ayurveda and Marma Therapy"
+                onclick="window.open('/pdf/ved%283%29.pdf', '_blank');">
+            <p>Ayurveda and Marma Therapy: Energy Points in Yogic Healing</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda and Panchakarma">
+            <img src="/images/4.png" alt="Ayurveda and Panchakarma"
+                onclick="window.open('/pdf/ved%284%29.pdf', '_blank');">
+            <p>Ayurveda and Panchakarma: The Science of Healing and Rejuvenation</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda Beginner's Guide">
+            <img src="/images/5.png" alt="Ayurveda Beginner's Guide"
+                onclick="window.open('/pdf/ved%285%29.pdf', '_blank');">
+            <p>Ayurveda Beginner's Guide</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda For All">
+            <img src="/images/6.png" alt="Ayurveda For All" onclick="window.open('/pdf/ved%286%29.pdf', '_blank');">
+            <p>Ayurveda For All: Effective ayurvedic self cure for common and chronic ailments</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda For Dummies">
+            <img src="/images/7.png" alt="Ayurveda For Dummies" onclick="window.open('/pdf/ved%287%29.pdf', '_blank');">
+            <p>Ayurveda For Dummies</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda in the age of biomedicine">
+            <img src="/images/8.png" alt="Ayurveda in the age of biomedicine"
+                onclick="window.open('/pdf/ved%288%29.pdf', '_blank');">
+            <p>Ayurveda in the age of biomedicine: Discursive asymmetries and counter-strategies</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda Made Modern">
+            <img src="/images/9.png" alt="Ayurveda Made Modern" onclick="window.open('/pdf/ved%289%29.pdf', '_blank');">
+            <p>Ayurveda Made Modern: Political Histories of Indigenous Medicine in North India, 1900–1955</p>
+        </div>
+        <div class="book-item" data-title="Ayurveda: The Divine Science of Life">
+            <img src="/images/10.png" alt="Ayurveda: The Divine Science of Life"
+                onclick="window.open('/pdf/ved%2810%29.pdf', '_blank');">
+            <p>Ayurveda: The Divine Science of Life</p>
+        </div>
+        <div class="books-container" id="booksContainer">
+            <div class="book-item" data-title="The Complete Book of Ayurvedic Home Remedies">
+                <img src="/images/11.png" alt="The Complete Book of Ayurvedic Home Remedies"
+                    onclick="window.open('/pdf/ved%2811%29.pdf', '_blank');">
+                <p>TThe Contemporary Call for Globalization of Ayurveda- Genuine or Fake?</p>
+            </div>
+            <div class="book-item" data-title="Practical Ayurveda">
+                <img src="/images/12.png" alt="Practical Ayurveda"
+                    onclick="window.open('/pdf/ved%2812%29.pdf', '_blank');">
+                <p>Ayurveda: Asian Secrets of Wellness, Beauty and Balance</p>
+            </div>
+            <div class="books-container" id="booksContainer">
+                <div class="book-item"
+                    data-title="Ayurvedic Healing: Contemporary Maharishi Ayurveda Medicine and Science">
+                    <img src="/images/15.png"
+                        alt="Ayurvedic Healing: Contemporary Maharishi Ayurveda Medicine and Science"
+                        onclick="window.open('/pdf/ved%2815%29.pdf', '_blank');">
+                    <p>Ayurvedic Healing: Contemporary Maharishi Ayurveda Medicine and Science</p>
+                </div>
+                <div class="book-item" data-title="Ayurvedic Medicine: The Principles of Traditional Practice">
+                    <img src="/images/16.png" alt="Ayurvedic Medicine: The Principles of Traditional Practice"
+                        onclick="window.open('/pdf/ved%2816%29.pdf', '_blank');">
+                    <p>Ayurvedic Medicine: The Principles of Traditional Practice</p>
+                </div>
+                <div class="book-item" data-title="Ayurvedic Science of Food and Nutrition">
+                    <img src="/images/17.png" alt="Ayurvedic Science of Food and Nutrition"
+                        onclick="window.open('/pdf/ved%2817%29.pdf', '_blank');">
+                    <p>Ayurvedic Science of Food and Nutrition</p>
+                </div>
+                <div class="book-item"
+                    data-title="Clinical Studies of Certain Ayurvedic Formulations in the Management of Paraplegia (Pangu)">
+                    <img src="/images/18.png"
+                        alt="Clinical Studies of Certain Ayurvedic Formulations in the Management of Paraplegia (Pangu)"
+                        onclick="window.open('/pdf/ved%2818%29.pdf', '_blank');">
+                    <p>Clinical Studies of Certain Ayurvedic Formulations in the Management of Paraplegia (Pangu)</p>
+                </div>
+                <div class="book-item" data-title="Everyday Ayurveda">
+                    <img src="/images/19.png" alt="Everyday Ayurveda"
+                        onclick="window.open('/pdf/ved%2819%29.pdf', '_blank');">
+                    <p>Everyday Ayurveda</p>
+                </div>
+                <div class="book-item" data-title="Evidence-Based Practice in Complementary and Alternative Medicine">
+                    <img src="/images/20.png" alt="Evidence-Based Practice in Complementary and Alternative Medicine"
+                        onclick="window.open('/pdf/ved%2820%29.pdf', '_blank');">
+                    <p>Evidence-Based Practice in Complementary and Alternative Medicine</p>
+                </div>
+                <div class="book-item"
+                    data-title="Healing Depression the Mind-Body Way: Creating Happiness through Meditation, Yoga, and Ayurveda">
+                    <img src="/images/21.png"
+                        alt="Healing Depression the Mind-Body Way: Creating Happiness through Meditation, Yoga, and Ayurveda"
+                        onclick="window.open('/pdf/ved%2821%29.pdf', '_blank');">
+                    <p>Healing Depression the Mind-Body Way: Creating Happiness through Meditation, Yoga, and Ayurveda
+                    </p>
+                </div>
+                <div class="book-item"
+                    data-title="Heaven's Banquet: Vegetarian Cooking for Lifelong Health the Ayurveda Way">
+                    <img src="/images/22.png"
+                        alt="Heaven's Banquet: Vegetarian Cooking for Lifelong Health the Ayurveda Way"
+                        onclick="window.open('/pdf/ved%2822%29.pdf', '_blank');">
+                    <p>Heaven's Banquet: Vegetarian Cooking for Lifelong Health the Ayurveda Way</p>
+                </div>
+                <div class="book-item" data-title="Chemistry, Biochemistry and Ayurveda of Indian Medicinal plants">
+                    <img src="/images/23.png" alt="Chemistry, Biochemistry and Ayurveda of Indian Medicinal plants"
+                        onclick="window.open('/pdf/ved%2823%29.pdf', '_blank');">
+                    <p>Chemistry, Biochemistry and Ayurveda of Indian Medicinal plants</p>
+                </div>
+                <div class="book-item"
+                    data-title="Integrative Approaches for Health Biomedical Research, Ayurveda and Yoga">
+                    <img src="/images/24.png"
+                        alt="Integrative Approaches for Health Biomedical Research, Ayurveda and Yoga"
+                        onclick="window.open('/pdf/ved%2824%29.pdf', '_blank');">
+                    <p>Integrative Approaches for Health Biomedical Research, Ayurveda and Yoga</p>
+                </div>
+                <div class="book-item" data-title="Jeevani Ayurveda for Women">
+                    <img src="/images/25.png" alt="Jeevani Ayurveda for Women"
+                        onclick="window.open('/pdf/ved%2825%29.pdf', '_blank');">
+                    <p>Jeevani Ayurveda for Women</p>
+                </div>
+                <div class="book-item" data-title="Paediatrics in Ayurveda">
+                    <img src="/images/26.png" alt="Paediatrics in Ayurveda"
+                        onclick="window.open('/pdf/ved%2826%29.pdf', '_blank');">
+                    <p>Paediatrics in Ayurveda</p>
+                </div>
+                <div class="book-item"
+                    data-title="Practical Ayurveda: Find Out Who You Are and What You Need to Bring Balance to Your Life">
+                    <img src="/images/27.png"
+                        alt="Practical Ayurveda: Find Out Who You Are and What You Need to Bring Balance to Your Life"
+                        onclick="window.open('/pdf/ved%2827%29.pdf', '_blank');">
+                    <p>Practical Ayurveda: Find Out Who You Are and What You Need to Bring Balance to Your Life</p>
+                </div>
+                <div class="book-item" data-title="Prakriti: Your Ayurvedic Constitution">
+                    <img src="/images/28.png" alt="Prakriti: Your Ayurvedic Constitution"
+                        onclick="window.open('/pdf/ved%2828%29.pdf', '_blank');">
+                    <p>Prakriti: Your Ayurvedic Constitution</p>
+                </div>
+                <div class="book-item" data-title="Scientific Basis for Ayurvedic Therapies">
+                    <img src="/images/29.png" alt="Scientific Basis for Ayurvedic Therapies"
+                        onclick="window.open('/pdf/ved%2829%29.pdf', '_blank');">
+                    <p>Scientific Basis for Ayurvedic Therapies</p>
+                </div>
+                <div class="book-item" data-title="Practice of Ayurveda">
+                    <img src="/images/30.png" alt="Practice of Ayurveda"
+                        onclick="window.open('/pdf/ved%2830%29.pdf', '_blank');">
+                    <p>Practice of Ayurveda</p>
+                </div>
+                <div class="book-item"
+                    data-title="Soma in Yoga and Ayurveda: The Power of Rejuvenation and Immortality">
+                    <img src="/images/31.png" alt="Soma in Yoga and Ayurveda: The Power of Rejuvenation and Immortality"
+                        onclick="window.open('/pdf/ved%2831%29.pdf', '_blank');">
+                    <p>Soma in Yoga and Ayurveda: The Power of Rejuvenation and Immortality</p>
+                </div>
+                <div class="book-item" data-title="The Ayurveda Encyclopedia">
+                    <img src="/images/32.png" alt="The Ayurveda Encyclopedia"
+                        onclick="window.open('/pdf/ved%2832%29.pdf', '_blank');">
+                    <p>The Ayurveda Encyclopedia</p>
+                </div>
+                <div class="book-item" data-title="Tao and Dharma: Chinese Medicine and Ayurveda">
+                    <img src="/images/33.png" alt="Tao and Dharma: Chinese Medicine and Ayurveda"
+                        onclick="window.open('/pdf/ved%2833%29.pdf', '_blank');">
+                    <p>Tao and Dharma: Chinese Medicine and Ayurveda</p>
+                </div>
+                <div class="book-item" data-title="Textbook of Ayurveda: Fundamental Principles of Ayurveda">
+                    <img src="/images/34.png" alt="Textbook of Ayurveda: Fundamental Principles of Ayurveda"
+                        onclick="window.open('/pdf/ved%2834%29.pdf', '_blank');">
+                    <p>Textbook of Ayurveda: Fundamental Principles of Ayurveda</p>
+                </div>
+                <div class="book-item"
+                    data-title="The 7 Day Sleep System: Ultimate Vedic Guide to using Mudras, Yoga and Ayurveda for Curing Insomnia, other Sleeping Disorders and Helping You Sleep Like a Baby">
+                    <img src="/images/35.png"
+                        alt="The 7 Day Sleep System: Ultimate Vedic Guide to using Mudras, Yoga and Ayurveda for Curing Insomnia"
+                        onclick="window.open('/pdf/ved%2835%29.pdf', '_blank');">
+                    <p>The 7 Day Sleep System: Ultimate Vedic Guide to using Mudras, Yoga and Ayurveda for Curing
+                        Insomnia</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Ayurveda Way: 108 Practices from the World's Oldest Healing System">
+                    <img src="/images/36.png"
+                        alt="The Ayurveda Way: 108 Practices from the World's Oldest Healing System"
+                        onclick="window.open('/pdf/ved%2836%29.pdf', '_blank');">
+                    <p>The Ayurveda Way: 108 Practices from the World's Oldest Healing System</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Body Balance Diet Plan: Lose excess weight, gain energy and feel fantastic with the science of Ayurveda">
+                    <img src="/images/37.png"
+                        alt="The Body Balance Diet Plan: Lose excess weight, gain energy and feel fantastic with the science of Ayurveda"
+                        onclick="window.open('/pdf/ved%2837%29.pdf', '_blank');">
+                    <p>The Body Balance Diet Plan: Lose excess weight, gain energy and feel fantastic with the science
+                        of Ayurveda</p>
+                </div>
+            </div>
+            <div class="books-container" id="booksContainer">
+                <div class="book-item"
+                    data-title="The Chopra Center Herbal Handbook: Forty Natural Prescriptions for Perfect Health">
+                    <img src="/images/38.png"
+                        alt="The Chopra Center Herbal Handbook: Forty Natural Prescriptions for Perfect Health"
+                        onclick="window.open('/pdf/ved%2838%29.pdf', '_blank');">
+                    <p>The Chopra Center Herbal Handbook: Forty Natural Prescriptions for Perfect Health</p>
+                </div>
+                <div class="book-item" data-title="The Complete Book of Ayurvedic Home Remedies">
+                    <img src="/images/39.png" alt="The Complete Book of Ayurvedic Home Remedies"
+                        onclick="window.open('/pdf/ved%2839%29.pdf', '_blank');">
+                    <p>The Complete Book of Ayurvedic Home Remedies</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Easy Ayurveda Cookbook: An Ayurvedic Cookbook to Balance Your Body, Eat Well, and Still Have Time to Live Your Life">
+                    <img src="/images/40.png"
+                        alt="The Easy Ayurveda Cookbook: An Ayurvedic Cookbook to Balance Your Body, Eat Well, and Still Have Time to Live Your Life"
+                        onclick="window.open('/pdf/ved%2840%29.pdf', '_blank');">
+                    <p>The Easy Ayurveda Cookbook: An Ayurvedic Cookbook to Balance Your Body, Eat Well, and Still Have
+                        Time to Live Your Life</p>
+                </div>
+                <div class="book-item" data-title="The Everyday Ayurveda Cookbook">
+                    <img src="/images/41.png" alt="The Everyday Ayurveda Cookbook"
+                        onclick="window.open('/pdf/ved%2841%29.pdf', '_blank');">
+                    <p>The Everyday Ayurveda Cookbook</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Everything Guide to Ayurveda: Improve Your Health, Develop Your Inner Energy, and Find Balance in Your Life">
+                    <img src="/images/42.png"
+                        alt="The Everything Guide to Ayurveda: Improve Your Health, Develop Your Inner Energy, and Find Balance in Your Life"
+                        onclick="window.open('/pdf/ved%2842%29.pdf', '_blank');">
+                    <p>The Everything Guide to Ayurveda: Improve Your Health, Develop Your Inner Energy, and Find
+                        Balance in Your Life</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Science Behind the Magic of Ayurveda: Clinical Studies on Medicinal Plants Included in the Polyherbal Formulation JVN-8">
+                    <img src="/images/43.png"
+                        alt="The Science Behind the Magic of Ayurveda: Clinical Studies on Medicinal Plants Included in the Polyherbal Formulation JVN-8"
+                        onclick="window.open('/pdf/ved%2843%29.pdf', '_blank');">
+                    <p>The Science Behind the Magic of Ayurveda: Clinical Studies on Medicinal Plants Included in the
+                        Polyherbal Formulation JVN-8</p>
+                </div>
+                <div class="book-item" data-title="The Modern Ayurveda: Milestones Beyond the Classical Age">
+                    <img src="/images/44.png" alt="The Modern Ayurveda: Milestones Beyond the Classical Age"
+                        onclick="window.open('/pdf/ved%2844%29.pdf', '_blank');">
+                    <p>The Modern Ayurveda: Milestones Beyond the Classical Age</p>
+                </div>
+                <div class="book-item"
+                    data-title="Ayurvedic Management of Select Geriatric Disease Conditions: Treatment Protocols - Guidelines and Costing of Select Geriatric Disorders">
+                    <img src="/images/45.png"
+                        alt="Ayurvedic Management of Select Geriatric Disease Conditions: Treatment Protocols - Guidelines and Costing of Select Geriatric Disorders"
+                        onclick="window.open('/pdf/ved%2845%29.pdf', '_blank');">
+                    <p>Ayurvedic Management of Select Geriatric Disease Conditions: Treatment Protocols - Guidelines and
+                        Costing of Select Geriatric Disorders</p>
+                </div>
+                <div class="book-item" data-title="The Subtle Body: An Encyclopedia of Your Energetic Anatomy">
+                    <img src="/images/46.png" alt="The Subtle Body: An Encyclopedia of Your Energetic Anatomy"
+                        onclick="window.open('/pdf/ved%2846%29.pdf', '_blank');">
+                    <p>The Subtle Body: An Encyclopedia of Your Energetic Anatomy</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Wheel of Healing with Ayurveda: An Easy Guide to a Healthy Lifestyle">
+                    <img src="/images/47.png"
+                        alt="The Wheel of Healing with Ayurveda: An Easy Guide to a Healthy Lifestyle"
+                        onclick="window.open('/pdf/ved%2847%29.pdf', '_blank');">
+                    <p>The Wheel of Healing with Ayurveda: An Easy Guide to a Healthy Lifestyle</p>
+                </div>
+                <div class="book-item"
+                    data-title="The Ayurveda Lifestyle - Book 2: 140 Ayurvedic Lessons About Food and Life">
+                    <img src="/images/48.png"
+                        alt="The Ayurveda Lifestyle - Book 2: 140 Ayurvedic Lessons About Food and Life"
+                        onclick="window.open('/pdf/ved%2848%29.pdf', '_blank');">
+                    <p>The Ayurveda Lifestyle - Book 2: 140 Ayurvedic Lessons About Food and Life</p>
+                </div>
+                <div class="book-item" data-title="Translational Ayurveda">
+                    <img src="/images/49.png" alt="Translational Ayurveda"
+                        onclick="window.open('/pdf/ved%2849%29.pdf', '_blank');">
+                    <p>Translational Ayurveda</p>
+                </div>
+                <div class="book-item"
+                    data-title="Well-Mannered Medicine: Medical Ethics and Etiquette in Classical Ayurveda">
+                    <img src="/images/50.png"
+                        alt="Well-Mannered Medicine: Medical Ethics and Etiquette in Classical Ayurveda"
+                        onclick="window.open('/pdf/ved%2850%29.pdf', '_blank');">
+                    <p>Well-Mannered Medicine: Medical Ethics and Etiquette in Classical Ayurveda</p>
+                </div>
+                <div class="book-item" data-title="History of Ayurveda">
+                    <img src="/images/51.png" alt="History of Ayurveda"
+                        onclick="window.open('/pdf/ved%2851%29.pdf', '_blank');">
+                    <p>History of Ayurveda</p>
+                </div>
+                <div class="book-item"
+                    data-title="Ayurveda - A Medical Dictionary, Bibliography, and Annotated Research Guide to Internet References">
+                    <img src="/images/52.png"
+                        alt="Ayurveda - A Medical Dictionary, Bibliography, and Annotated Research Guide to Internet References"
+                        onclick="window.open('/pdf/ved%2852%29.pdf', '_blank');">
+                    <p>Ayurveda - A Medical Dictionary, Bibliography, and Annotated Research Guide to Internet
+                        References</p>
+                </div>
+                <div class="book-item"
+                    data-title="Religious Therapeutics: Body and Health in Yoga, Ayurveda, and Tantra">
+                    <img src="/images/53.png"
+                        alt="Religious Therapeutics: Body and Health in Yoga, Ayurveda, and Tantra"
+                        onclick="window.open('/pdf/ved%2853%29.pdf', '_blank');">
+                    <p>Religious Therapeutics: Body and Health in Yoga, Ayurveda, and Tantra</p>
+                </div>
+                <div class="book-item"
+                    data-title="An Integrated View of Health and Well-being: Bridging Indian and Western Knowledge">
+                    <img src="/images/54.png"
+                        alt="An Integrated View of Health and Well-being: Bridging Indian and Western Knowledge"
+                        onclick="window.open('/pdf/ved%2854%29.pdf', '_blank');">
+                    <p>An Integrated View of Health and Well-being: Bridging Indian and Western Knowledge</p>
+                </div>
+                <div class="book-item" data-title="The Modern Ayurvedic Cookbook: Healthful, Healing Recipes for Life">
+                    <img src="/images/55.png" alt="The Modern Ayurvedic Cookbook: Healthful, Healing Recipes for Life"
+                        onclick="window.open('/pdf/ved%2855%29.pdf', '_blank');">
+                    <p>The Modern Ayurvedic Cookbook: Healthful, Healing Recipes for Life</p>
+                </div>
+                <div class="book-item" data-title="Complementary Medicine for Dummies">
+                    <img src="/images/56.png" alt="Complementary Medicine For Dummies"
+                        onclick="window.open('/pdf/ved%2856%29.pdf', '_blank');">
+                    <p>Complementary Medicine For Dummies</p>
+                </div>
+                <div class="book-item" data-title="The Ayurveda Pharmacopeia of India Part-2 Volume-1">
+                    <img src="/images/57.png" alt="The Ayurveda Pharmacopeia of India Part-2 Volume-1"
+                        onclick="window.open('/pdf/ved%2857%29.pdf', '_blank');">
+                    <p>The Ayurveda Pharmacopeia of India Part-2 Volume-1</p>
+                </div>
+                <div class="book-item" data-title="The Ayurveda Pharmacopeia of India Part-2 Volume-2">
+                    <img src="/images/58.png" alt="The Ayurveda Pharmacopeia of India Part-2 Volume-2"
+                        onclick="window.open('/pdf/ved%2858%29.pdf', '_blank');">
+                    <p>The Ayurveda Pharmacopeia of India Part-2 Volume-2</p>
+                </div>
+                <div class="book-item" data-title="The Ayurveda Pharmacopeia of India Part-2 Volume-3">
+                    <img src="/images/59.png" alt="The Ayurveda Pharmacopeia of India Part-2 Volume-3"
+                        onclick="window.open('/pdf/ved%2859%29.pdf', '_blank');">
+                    <p>The Ayurveda Pharmacopeia of India Part-2 Volume-3</p>
+                </div>
+            </div>
+
+            <script>
+                const books = {
+                    common: [
+                        {
+                            title: "Ayurveda: The Science of Life",
+                            img: "/images/1.png",
+                            pdf: "/pdf/ved%281%29.pdf"
+                        },
+                        {
+                            title: "Healing Depression the Mind-Body Way",
+                            img: "/images/2.png",
+                            pdf: "/pdf/ved%282%29.pdf"
+                        },
+                        {
+                            title: "Ayurveda and Marma Therapy: Energy Points in Yogic Healing",
+                            img: "/images/3.png",
+                            pdf: "/pdf/ved%283%29.pdf"
+                        },
+                        {
+                            title: "Ayurveda For All: Effective Ayurvedic Self Cure for Common and Chronic Ailments",
+                            img: "/images/6.png",
+                            pdf: "/pdf/ved%286%29.pdf"
+                        },
+                        {
+                            title: "Ayurveda and Panchakarma: The Science of Healing and Rejuvenation",
+                            img: "/images/4.png",
+                            pdf: "/pdf/ved%284%29.pdf"
+                        },
+                        {
+                            title: "The 7 Day Sleep System: Ultimate Vedic Guide to Using Mudras, Yoga, and Ayurveda for Curing Insomnia, Other Sleeping Disorders, and Helping You Sleep Like a Baby",
+                            img: "/images/20.png",
+                            pdf: "/pdf/ved%2820%29.pdf"
+                        },
+                        {
+                            title: "Ayurvedic Management of Select Geriatric Disease Conditions: Treatment Protocols - Guidelines and Costing of Select Geriatric Disorders",
+                            img: "/images/29.png",
+                            pdf: "/pdf/ved%2829%29.pdf"
+                        },
+                        {
+                            title: "Chemistry, Biochemistry and Ayurveda of Indian Medicinal Plants",
+                            img: "/images/35.png",
+                            pdf: "/pdf/ved%2835%29.pdf"
+                        },
+                        {
+                            title: "The Body Balance Diet Plan: Lose Excess Weight, Gain Energy and Feel Fantastic with the Science of Ayurveda",
+                            img: "/images/38.png",
+                            pdf: "/pdf/ved%2838%29.pdf"
+                        }
+                    ],
+
+                    healing: [
+                        {
+                            title: "Ayurveda and Marma Therapy: Energy Points in Yogic Healing",
+                            img: "/images/3.png",
+                            pdf: "/pdf/ved%283%29.pdf"
+                        },
+                        {
+                            title: "Healing Depression the Mind-Body Way: Creating Happiness through Meditation, Yoga, and Ayurveda",
+                            img: "/images/7.png",
+                            pdf: "/pdf/ved%287%29.pdf"
+                        },
+                        {
+                            title: "Soma in Yoga and Ayurveda: The Power of Rejuvenation and Immortality",
+                            img: "/images/15.png",
+                            pdf: "/pdf/ved%2815%29.pdf"
+                        },
+                        {
+                            title: "Paediatrics in Ayurveda",
+                            img: "/images/25.png",
+                            pdf: "/pdf/ved%2825%29.pdf"
+                        },
+                        {
+                            title: "Tao and Dharma: Chinese Medicine and Ayurveda",
+                            img: "/images/36.png",
+                            pdf: "/pdf/ved%2836%29.pdf"
+                        }
+                    ],
+
+                    nutrition: [
+                        {
+                            title: "Ayurvedic Science of Food and Nutrition",
+                            img: "/images/10.png",
+                            pdf: "/pdf/ved%2810%29.pdf"
+                        },
+                        {
+                            title: "The Easy Ayurveda Cookbook: An Ayurvedic Cookbook to Balance Your Body, Eat Well, and Still Have Time to Live Your Life",
+                            img: "/images/40.png",
+                            pdf: "/pdf/ved%2840%29.pdf"
+                        },
+                        {
+                            title: "The Complete Book of Ayurvedic Home Remedies",
+                            img: "/images/41.png",
+                            pdf: "/pdf/ved%2841%29.pdf"
+                        },
+                        {
+                            title: "The Ayurveda Way: 108 Practices from the World's Oldest Healing System",
+                            img: "/images/42.png",
+                            pdf: "/pdf/ved%2842%29.pdf"
+                        },
+                        {
+                            title: "The Ayurveda Lifestyle - Book 2: 140 Ayurvedic Lessons About Food and Life",
+                            img: "/images/43.png",
+                            pdf: "/pdf/ved%2843%29.pdf"
+                        },
+                        {
+                            title: "The Modern Ayurvedic Cookbook: Healthful, Healing Recipes for Life",
+                            img: "/images/44.png",
+                            pdf: "/pdf/ved%2844%29.pdf"
+                        }
+                    ],
+                    lifestyle: [
+                        {
+                            title: "Ayurveda: The Divine Science of Life",
+                            img: "/images/10.png",
+                            pdf: "/pdf/ved%2810%29.pdf"
+                        },
+                        {
+                            title: "The Ayurveda Way: 108 Practices from the World's Oldest Healing System",
+                            img: "/images/42.png",
+                            pdf: "/pdf/ved%2842%29.pdf"
+                        },
+                        {
+                            title: "The Ayurveda Lifestyle - Book 2: 140 Ayurvedic Lessons About Food and Life",
+                            img: "/images/43.png",
+                            pdf: "/pdf/ved%2843%29.pdf"
+                        }
+                    ],
+                    clinical: [
+                        {
+                            title: "Clinical Studies of Certain Ayurvedic Formulations in the Management of Paraplegia (Pangu)",
+                            img: "/images/26.png",
+                            pdf: "/pdf/ved%2826%29.pdf"
+                        },
+                        {
+                            title: "Scientific Basis for Ayurvedic Therapies",
+                            img: "/images/28.png",
+                            pdf: "/pdf/ved%2828%29.pdf"
+                        }
+                    ],
+                    research: [
+                        {
+                            title: "Clinical Studies of Certain Ayurvedic Formulations in the Management of Paraplegia (Pangu)",
+                            img: "/images/26.png",
+                            pdf: "/pdf/ved%2826%29.pdf"
+                        },
+                        {
+                            title: "Scientific Basis for Ayurvedic Therapies",
+                            img: "/images/28.png",
+                            pdf: "/pdf/ved%2828%29.pdf"
+                        },
+                        {
+                            title: "Integrative Approaches for Health Biomedical Research, Ayurveda and Yoga",
+                            img: "/images/29.png",
+                            pdf: "/pdf/ved%2829%29.pdf"
+                        },
+                        {
+                            title: "The Science Behind the Magic of Ayurveda: Clinical Studies on Medicinal Plants Included in the Polyherbal Formulation JVN-8",
+                            img: "/images/30.png",
+                            pdf: "/pdf/ved%2830%29.pdf"
+                        }
+                    ],
+
+
+                    textbooks: [
+                        {
+                            title: "Textbook of Ayurveda: Fundamental Principles of Ayurveda",
+                            img: "/images/30.png",
+                            pdf: "/pdf/ved%2830%29.pdf"
+                        },
+                        {
+                            title: "The Ayurveda Encyclopedia",
+                            img: "/images/31.png",
+                            pdf: "/pdf/ved%2831%29.pdf"
+                        },
+                        {
+                            title: "Ayurvedic Medicine: The Principles of Traditional Practice",
+                            img: "/images/32.png",
+                            pdf: "/pdf/ved%2832%29.pdf"
+                        }
+                    ],
+                    women: [
+                        {
+                            title: "Jeevani Ayurveda for Women",
+                            img: "/images/29.png",
+                            pdf: "/pdf/ved%2829%29.pdf"
+                        },
+                        {
+                            title: "Ayurvedic Management of Select Geriatric Disease Conditions: Treatment Protocols - Guidelines and Costing of Select Geriatric Disorders",
+                            img: "/images/45.png",
+                            pdf: "/pdf/ved%2845%29.pdf"
+                        }
+                    ],
+                    history: [
+                        {
+                            title: "History of Ayurveda",
+                            img: "/images/46.png",
+                            pdf: "/pdf/ved%2846%29.pdf"
+                        },
+                        {
+                            title: "Religious Therapeutics: Body and Health in Yoga, Ayurveda, and Tantra",
+                            img: "/images/47.png",
+                            pdf: "/pdf/ved%2847%29.pdf"
+                        }
+                    ],
+
+                };
+
+
+                function filterBooksByCategory() {
+                    selectedCategory = document.getElementById("categoryFilter").value;
+                }
+
+                // Function to handle the book search with category filter
+                async function searchBooks() {
+                    const query = document.getElementById("bookSearch").value.toLowerCase();
+
+                    if (!query) return; // If no search query, do nothing
+
+                    // Show loading indicator
+                    document.getElementById("loadingIndicator").style.display = "block";
+                    document.getElementById("loadingBar").style.display = "block";
+                    document.getElementById("loadingProgress").style.width = "30%";
+
+                    try {
+                        const response = await fetch('/search', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ query, category: selectedCategory }) // Send the category with the query
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Error fetching search results');
+                        }
+
+                        const data = await response.json();
+                        displayResults(data, query);
+                    } catch (error) {
+                        console.error(error);
+                        document.getElementById("booksContainer").innerHTML = "<p>Error fetching results.</p>";
+                    } finally {
+                        document.getElementById("loadingProgress").style.width = "100%";
+                        setTimeout(() => {
+                            document.getElementById("loadingIndicator").style.display = "none";
+                            document.getElementById("loadingBar").style.display = "none";
+                        }, 500);
+                    }
+                }
+
+                // Function to display the search results
+                function displayResults(data, query) {
+                    const container = document.getElementById("booksContainer");
+                    container.innerHTML = ""; // Clear previous results
+
+                    if (!data.snippets.length) {
+                        container.innerHTML = "<p>No results found</p>";
+                        return;
+                    }
+
+                    const table = document.createElement("table");
+                    const headerRow = `<tr><th>Book Title</th><th>Page</th><th>Snippet</th><th>Action</th></tr>`;
+                    table.innerHTML = headerRow;
+
+                    data.snippets.forEach(snippet => {
+                        snippet.pageInfo.forEach(page => {
+                            if (page.text.toLowerCase().includes(query)) {
+                                const row = `
+                    <tr>
+                        <td>${snippet.book}</td>
+                        <td>${page.page}</td>
+                        <td>${page.text.replace(
+                                    new RegExp(query, 'gi'),
+                                    match => `<mark>${match}</mark>`
+                                )}</td>
+                        <td><button class="view-button" onclick="window.open('/pdf/${snippet.book}#page=${page.page}')">View</button></td>
+                    </tr>`;
+                                table.innerHTML += row;
+                            }
+                        });
+                    });
+
+                    container.appendChild(table);
+                }
+
+            </script>
+</body>
+
+</html>

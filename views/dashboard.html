@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Ayurveda Project</title>
+  <style>
+    /* General Body Styling */
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f2e1; /* Light earthy background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-image: url('/bgimages/360_F_1018162615_pIYkvRnLXBEFNNaqrVUSZ3SFrHEz8dwf.jpg'); /* Optional background image */
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Dashboard Container */
+    .dashboard-container {
+      display: flex;
+      flex-direction: column; /* Stack vertically by default */
+      justify-content: space-between;
+      align-items: center;
+      width: 90%;
+      max-width: 1100px;
+      padding: 40px;
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      gap: 20px;
+    }
+
+    /* Section Styling */
+    .info-section {
+      width: 100%;
+      margin: 10px;
+      padding: 20px;
+      border-radius: 12px;
+      background-color: #d9f1d4; /* Light green for Ayurvedic feel */
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .info-section:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Button Styling */
+    .button {
+      width: 100%;
+      height: 80px;
+      font-size: 20px;
+      background-color: #4CAF50; /* Ayurvedic green */
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin-top: 10px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    /* Hover Effect for Buttons */
+    .button:hover {
+      background-color: #45a049; /* Slightly darker green */
+      transform: translateY(-5px); /* Slight elevation effect */
+    }
+
+    /* Image Styling */
+    .info-image {
+      width: 80%;
+      max-width: 250px; /* Ensure a good size for the images */
+      height: auto;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Section Titles */
+    .info-section h2 {
+      font-size: 24px;
+      color: #4CAF50;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    /* Description Styling */
+    .info-section p {
+      font-size: 16px;
+      color: #333333;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    /* Responsive Design */
+    @media (min-width: 600px) {
+      .dashboard-container {
+        flex-direction: row; /* Arrange sections side by side on larger screens */
+      }
+
+      .info-section {
+        width: 45%; /* Make sections 45% width on larger screens */
+      }
+
+      .button {
+        width: 90%;
+        font-size: 18px;
+        margin: 10px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Book References Section -->
+    <div class="info-section">
+      <!-- Directly display the image inside the div -->
+      <img src="/bgimages/Evolution_of_Ayurveda_and_First_Medical_Literature-19022020074219.jpg" alt="Book References Image" class="info-image">
+      <h2>Book References</h2>
+      <p>Explore a curated collection of ancient Ayurvedic texts to gain deeper insights into healing practices and holistic health approaches. Enhance your understanding of Ayurvedic principles and remedies.</p>
+      <button class="button" onclick="window.location.href='/book-references'">View Book References</button>
+    </div>
+
+    <!-- Prakruti Detection Section -->
+    <div class="info-section">
+      <!-- Directly display the image inside the div -->
+      <img src="/bgimages/1-1.jpg" alt="Prakruti Detection Image" class="info-image">
+      <h2>Prakruti Detection</h2>
+      <p>Identify the unique Prakruti (body constitution) of individuals by analyzing their physical traits and behavioral patterns. This Ayurvedic practice helps personalize health recommendations for better well-being.</p>
+      <button class="button" onclick="window.location.href='/prakruti-detection'">Start Prakruti Detection</button>
+    </div>
+  </div>
+</body>
+
+</html>
